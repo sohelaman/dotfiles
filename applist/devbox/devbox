@@ -18,7 +18,8 @@ Usage: devbox <command> [args]
 
   list                         modules and what they do
   status                       what is installed (modules, PHP, JDKs, defaults)
-  doctor                       verify tools actually run + PHP extension matrix
+  doctor                       verify tools actually run, PHP extension matrix, disk usage
+  disk                         just the disk-usage report
   install <module>... | all    run modules (and their dependencies) — safe to re-run
   <module> [verb] [args]       run one module, optionally with arguments (examples below)
   upgrade                      apt full-upgrade, then refresh Composer/Gradle
@@ -141,6 +142,7 @@ main() {
     list)    cmd_list ;;
     status)  cmd_status ;;
     doctor)  init_run; cmd_doctor ;;
+    disk)    init_run; disk_report ;;
     install) init_run; cmd_install "$@"; print_report ;;
     upgrade) init_run; cmd_upgrade; print_report ;;
     repos)   init_run; cmd_repos ;;

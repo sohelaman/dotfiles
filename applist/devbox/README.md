@@ -10,6 +10,9 @@ distrobox enter devbox
 
 # run installer
 ~/.dotfiles/applist/devbox/devbox install all
+
+# check status
+devbox doctor
 ```
 
 After `shell-env` runs, `devbox` is on PATH inside the container.
@@ -28,7 +31,7 @@ After `shell-env` runs, `devbox` is on PATH inside the container.
 | Any apt package, remembered | `devbox extras add <pkg>` (stored in `extras.list`) |
 | Just one tool group | `devbox rust`, `devbox python`, ... |
 | Updates | `devbox upgrade` |
-| What's here / is it healthy | `devbox status` / `devbox doctor` |
+| What's here / healthy / disk used | `devbox status` / `devbox doctor` / `devbox disk` |
 
 Every command is idempotent and only does the work that is missing: already-installed packages
 trigger no apt call, `apt update` runs only when a repo changed or lists are >1 day old, and

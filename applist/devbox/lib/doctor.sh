@@ -81,7 +81,16 @@ cmd_doctor() {
     done
     echo
   done
+  disk_report
   print_report
+}
+
+# Container disk usage: the 10 biggest directories + a total. Only system dirs are measured
+# (in distrobox /home and /tmp are host bind mounts). Host view: podman ps -a --size
+disk_report() {
+  log "Disk usage (container system files)"
+  "${SUDO[@]}" du -xh --max-depth=3 /usr /opt /var 2>/dev/null | sort -h | tail -n 10
+  printf 'TOTAL  %s\n' "$("${SUDO[@]}" du -xsh --total /usr /opt /var /etc 2>/dev/null | tail -n 1 | cut -f1)"
 }
 
 print_report() {
