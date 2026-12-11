@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# jdk-use <major>  — switch java/javac (e.g. jdk-use 21); open a new shell afterwards to refresh JAVA_HOME
+# The choice is remembered, so `devbox java add ...` won't switch it back.
+set -euo pipefail
+v="${1:-}"
+[[ "$v" =~ ^[0-9]+$ ]] || { echo "Usage: jdk-use <major>   installed:"; update-alternatives --list java | sed 's/^/  /'; exit 1; }
+for tool in java javac; do
+  p="$(update-alternatives --list "$tool" 2>/dev/null | grep -E "temurin-$v|java-$v-" | head -n 1 || true)"
+  if [[ -n "$p" ]]; then sudo update-alternatives --set "$tool" "$p"; else echo "No $tool alternative for JDK $v"; fi
+done
+{ sudo install -d /var/lib/devbox/kv && echo "$v" | sudo tee /var/lib/devbox/kv/jdk-default >/dev/null; } 2>/dev/null || true
+java -version 2>&1 | head -n 1
+echo "Run 'exec \$SHELL' to refresh JAVA_HOME."

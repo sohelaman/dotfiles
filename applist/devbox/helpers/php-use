@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# php-use <ver>  — switch the version behind `php`, `phpize`, `php-config` (e.g. php-use 7.4, php-use 82)
+# The choice is remembered, so `devbox php add ...` won't switch it back.
+set -euo pipefail
+v="${1:-}"; v="${v//./}"
+if [[ -z "$v" ]]; then
+  echo "Usage: php-use <ver>   installed:"
+  update-alternatives --list php | sed -E 's|.*php|  |'
+  exit 1
+fi
+v="${v:0:1}.${v:1}"
+[[ -x "/usr/bin/php$v" ]] || { echo "PHP $v is not installed"; exit 1; }
+for t in php phpize php-config; do
+  [[ -x "/usr/bin/$t$v" ]] && sudo update-alternatives --set "$t" "/usr/bin/$t$v" >/dev/null
+done
+{ sudo install -d /var/lib/devbox/kv && echo "$v" | sudo tee /var/lib/devbox/kv/php-default >/dev/null; } 2>/dev/null || true
+php -v | head -n 1

@@ -1,0 +1,153 @@
+#!/usr/bin/env bash
+# =============================================================================
+# devbox — modular, incremental manager for the Debian 13 (trixie) distrobox dev environment.
+# Run INSIDE the container as your normal user (uses sudo). See README.md.
+# =============================================================================
+set -Eeuo pipefail
+
+DEVBOX_DIR="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
+export DEVBOX_DIR
+# shellcheck disable=SC1091
+source "$DEVBOX_DIR/lib/core.sh"
+# shellcheck disable=SC1091
+source "$DEVBOX_DIR/lib/doctor.sh"
+
+usage() {
+  cat <<EOF
+Usage: devbox <command> [args]
+
+  list                         modules and what they do
+  status                       what is installed (modules, PHP, JDKs, defaults)
+  doctor                       verify tools actually run + PHP extension matrix
+  install <module>... | all    run modules (and their dependencies) — safe to re-run
+  <module> [verb] [args]       run one module, optionally with arguments (examples below)
+  upgrade                      apt full-upgrade, then refresh Composer/Gradle
+  repos                        re-download repository signing keys and rewrite sources
+
+Examples:
+  devbox install all           first-time setup (order: DEFAULT_MODULES in devbox.conf)
+  devbox php add 8.6           add a PHP version (builds sqlsrv/oci8 if their clients exist)
+  devbox php ext 8.4 gmp       add an extension to one version (or 'all'); PECL fallback
+  devbox php default 8.2       change the version behind plain 'php'
+  devbox mssql | devbox oracle install a DB client and build its PHP extensions everywhere
+  devbox java add 17           add a JDK;   devbox java default 21
+  devbox node 22               switch/upgrade Node major;   devbox node npm <pkg>...
+  devbox dotnet 9.0            add a .NET SDK
+  devbox extras add htop-foo   install an apt package and remember it in extras.list
+
+Settings: devbox.conf or environment variables (PHP_VERSIONS, DEFAULT_PHP, NODE_MAJOR, ...).
+EOF
+}
+
+# ------------------------------- Run machinery -------------------------------
+init_run() {
+  : > "$MISSING_FILE"; : > "$FAILED_FILE"
+  exec > >(tee -a "$LOG_FILE") 2>&1
+  trap 'err "line ${LINENO}: ${BASH_COMMAND}"' ERR
+  grep -q '^ID=debian' /etc/os-release || die "This script targets Debian."
+  local codename; codename="$(. /etc/os-release; echo "${VERSION_CODENAME:-}")"
+  [[ "$codename" == "trixie" ]] || warn "Expected Debian trixie, found '$codename' — continuing anyway."
+  [[ -f /run/.containerenv || -n "${CONTAINER_ID:-}" ]] \
+    || warn "Not running inside a container — this is intended for distrobox."
+  (( ${#SUDO[@]} == 0 )) || sudo -v
+  info "Log file: $LOG_FILE"
+}
+
+# run_module <name> [verb] [args...] — dependencies first, in a subshell, never aborts the caller.
+# Returns non-zero (and records the failure) if the module failed.
+run_module() {
+  local name="$1" dep rc; shift
+  module_file "$name" >/dev/null || { err "Unknown module '$name' (see: devbox list)"; return 1; }
+  for dep in $(module_meta "$name" DEPS); do
+    is_done "$dep" || run_module "$dep" || { err "dependency '$dep' failed — skipping $name"; return 1; }
+  done
+  log "MODULE: $name"
+  set +e
+  (
+    set -e
+    DESC="" DEPS=""
+    # shellcheck disable=SC1090
+    source "$(module_file "$name")"
+    if (( $# )) && declare -F "mod_$1" >/dev/null; then
+      verb="$1"; shift
+      "mod_$verb" "$@"
+    else
+      verb=install
+      mod_install "$@"
+    fi
+    [[ "$verb" == install || "$verb" == add ]] && mark_done "$name"
+    exit 0
+  )
+  rc=$?
+  set -e
+  if (( rc != 0 )); then
+    echo "$name (rc=$rc)" >> "$FAILED_FILE"
+    err "Module '$name' failed — continuing"
+    return $rc
+  fi
+}
+
+# ------------------------------- Commands ------------------------------------
+cmd_list() {
+  local m
+  printf '%-12s %s\n' MODULE DESCRIPTION
+  for m in $(module_list); do printf '%-12s %s  [deps: %s]\n' "$m" "$(module_meta "$m" DESC)" "$(module_meta "$m" DEPS)"; done
+}
+
+cmd_status() {
+  local m d
+  printf 'Modules (✔ = installed via devbox):\n'
+  for m in $(module_list); do
+    if is_done "$m"; then printf '  \033[32m✔\033[0m %s\n' "$m"; else printf '  \033[2m·\033[0m %s\n' "$m"; fi
+  done
+  d="$(state_get php-default)"; d="${d:-$DEFAULT_PHP}"
+  printf '\nPHP versions (default %s): %s\n' "$d" "$(php_installed_versions | paste -sd' ')"
+  printf 'JDKs: %s\n' "$(update-alternatives --list java 2>/dev/null | sed -E 's|/usr/lib/jvm/([^/]+)/.*|\1|' | paste -sd' ')"
+  printf 'Node: %s   .NET SDKs: %s\n' "$(node --version 2>/dev/null || echo -)" \
+    "$(dotnet --list-sdks 2>/dev/null | cut -d' ' -f1 | paste -sd' ' || true)"
+}
+
+cmd_install() {
+  local m; local -a mods=()
+  (( $# )) || die "usage: devbox install <module>... | all"
+  for m in "$@"; do
+    if [[ "$m" == all ]]; then read -r -a _all <<< "$DEFAULT_MODULES"; mods+=("${_all[@]}"); else mods+=("$m"); fi
+  done
+  for m in "${mods[@]}"; do run_module "$m" || true; done
+}
+
+cmd_upgrade() {
+  run_module base upgrade || true
+  [[ -x /usr/local/bin/composer ]] && { run_module composer || true; }
+  is_done java && { run_module java gradle || true; }
+  true
+}
+
+cmd_repos() {
+  REPO_FORCE=1
+  local r
+  setup_debian_sources
+  for r in sury adoptium nodesource microsoft; do
+    log "repo: $r"; ensure_repo "$r" || warn "repo $r failed"
+  done
+  apt_refresh force
+}
+
+# ---------------------------------- Main -------------------------------------
+main() {
+  local cmd="${1:-help}"; (( $# )) && shift
+  case "$cmd" in
+    help|-h|--help) usage ;;
+    list)    cmd_list ;;
+    status)  cmd_status ;;
+    doctor)  init_run; cmd_doctor ;;
+    install) init_run; cmd_install "$@"; print_report ;;
+    upgrade) init_run; cmd_upgrade; print_report ;;
+    repos)   init_run; cmd_repos ;;
+    *)
+      module_file "$cmd" >/dev/null || { err "Unknown command or module '$cmd'"; usage; exit 1; }
+      init_run; run_module "$cmd" "$@" || true; print_report ;;
+  esac
+}
+
+main "$@"
