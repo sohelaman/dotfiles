@@ -51,7 +51,7 @@ cmd_doctor() {
   ver httpie http --version;       ver htop htop --version;       ver dig dig -v
   ver cmake cmake --version;       ver gcc gcc --version;         ver make make --version
   ver php php -v;                  ver composer composer --version --no-ansi
-  ver phpstan phpstan --version;   ver laravel laravel --version
+  ver phpstan phpstan --version;   ver psalm psalm --version;       ver laravel laravel --version
   ver node node --version;         ver npm npm --version;         ver npx npx --version
   ver yarn yarn --version
   ver gulp gulp --version;         ver grunt grunt --version
@@ -61,6 +61,7 @@ cmd_doctor() {
   ver swipl swipl --version;       ver python3 python3 --version; ver pip3 pip3 --version
   ver virtualenv virtualenv --version;                            ver uv uv --version
   ver rustc rustc --version;       ver cargo cargo --version
+  ver opengrep opengrep --version
   ver java java -version;          ver mvn mvn -v;                ver gradle bash -c 'set -o pipefail; gradle --version | grep -m1 "^Gradle"'
   ver dotnet bash -c 'set -o pipefail; dotnet --list-sdks | cut -d" " -f1 | paste -sd" "'
   ver mysql mysql --version;       ver psql psql --version;       ver redis-cli redis-cli --version

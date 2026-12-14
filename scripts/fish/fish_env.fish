@@ -36,3 +36,8 @@ if [ ! $OS_ENV ]
     echo (status --current-filename)
     set_color normal
 end
+
+set -e SSH_ASKPASS
+set -gx SSH_ASKPASS_REQUIRE never
+
+

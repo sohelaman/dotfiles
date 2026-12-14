@@ -22,7 +22,7 @@ Usage: devbox <command> [args]
   disk                         just the disk-usage report
   install <module>... | all    run modules (and their dependencies) — safe to re-run
   <module> [verb] [args]       run one module, optionally with arguments (examples below)
-  upgrade                      apt full-upgrade, then refresh Composer/Gradle
+  upgrade                      apt full-upgrade, then refresh Composer/Gradle/Opengrep
   repos                        re-download repository signing keys and rewrite sources
 
 Examples:
@@ -120,6 +120,7 @@ cmd_install() {
 cmd_upgrade() {
   run_module base upgrade || true
   [[ -x /usr/local/bin/composer ]] && { run_module composer || true; }
+  [[ -x /usr/local/bin/opengrep ]] && { run_module opengrep update || true; }
   is_done java && { run_module java gradle || true; }
   true
 }

@@ -27,6 +27,7 @@ After `shell-env` runs, `devbox` is on PATH inside the container.
 | MSSQL / Oracle support | `devbox mssql` / `devbox oracle` (builds the PHP ext for every installed PHP) |
 | Another JDK | `devbox java add 17`, `devbox java default 21` |
 | Node major | `devbox node 26`, `devbox node npm <pkg>` |
+| Opengrep SAST (install / refresh) | `devbox opengrep` / `devbox opengrep update` |
 | .NET SDK | `devbox dotnet 9.0` |
 | Any apt package, remembered | `devbox extras add <pkg>` (stored in `extras.list`) |
 | Just one tool group | `devbox rust`, `devbox python`, ... |

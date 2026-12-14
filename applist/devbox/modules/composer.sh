@@ -1,4 +1,4 @@
-DESC="Composer (signature verified) + global PHPStan and Laravel installer"
+DESC="Composer (signature verified) + global PHPStan, Psalm and Laravel installer"
 DEPS="base php"
 mod_install() {
   local php tmp expected actual b
@@ -24,10 +24,11 @@ mod_install() {
   fi
 
   # Global tools live in a system COMPOSER_HOME so the shared distrobox $HOME stays clean.
-  log "PHPStan + Laravel installer"
+  log "PHPStan + Psalm + Laravel installer"
   "${SUDO[@]}" env COMPOSER_HOME=/usr/local/share/composer COMPOSER_ALLOW_SUPERUSER=1 \
-    "$php" /usr/local/bin/composer global require --no-interaction --quiet phpstan/phpstan laravel/installer
-  for b in phpstan laravel; do
+    "$php" /usr/local/bin/composer global require --no-interaction --quiet phpstan/phpstan vimeo/psalm laravel/installer \
+    || record_missing "Composer -> global require (phpstan/psalm/laravel)"
+  for b in phpstan psalm laravel; do
     "${SUDO[@]}" ln -sf "/usr/local/share/composer/vendor/bin/$b" "/usr/local/bin/$b"
   done
 }
