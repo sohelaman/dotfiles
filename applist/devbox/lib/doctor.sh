@@ -65,7 +65,8 @@ cmd_doctor() {
   ver node node --version;         ver npm npm --version;         ver npx npx --version
   ver yarn yarn --version;         ver gulp gulp --version;       ver grunt grunt --version
   ver webpack node -p "'webpack ' + require('/usr/local/lib/node_modules/webpack/package.json').version"
-  ver parcel parcel --version
+  ver parcel parcel --version;     ver sv sv --version
+  ver ng node -p "'Angular CLI ' + require('/usr/local/lib/node_modules/@angular/cli/package.json').version"
   section "Python"
   ver python3 python3 --version;   ver pip3 pip3 --version
   ver virtualenv virtualenv --version;                            ver uv uv --version

@@ -14,7 +14,7 @@
 : "${DEFAULT_JDK:=25}"
 : "${DOTNET_SDKS:=10.0 8.0}"
 : "${NODE_MAJOR:=24}"
-: "${NPM_GLOBALS:=yarn pnpm typescript gulp-cli grunt-cli webpack webpack-cli parcel}"
+: "${NPM_GLOBALS:=yarn pnpm typescript gulp-cli grunt-cli webpack webpack-cli parcel sv @angular/cli}"
 : "${ENABLE_NONFREE:=yes}"
 : "${INSTALL_XDEBUG:=yes}"
 : "${DEBIAN_MIRROR:=http://deb.debian.org/debian}"

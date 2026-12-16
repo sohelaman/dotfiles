@@ -124,7 +124,7 @@ cmd_upgrade() {
   [[ -x /usr/local/bin/opengrep ]] && { run_module opengrep update || true; }
   is_done java && { run_module java gradle || true; }
   local m
-  for m in security api db-clients python; do is_done "$m" && { run_module "$m" update || true; }; done
+  for m in security api db-clients useful python; do is_done "$m" && { run_module "$m" update || true; }; done
   true
 }
 

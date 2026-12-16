@@ -28,6 +28,7 @@ After `shell-env` runs, `devbox` is on PATH inside the container.
 | MSSQL / Oracle support | `devbox mssql` / `devbox oracle` (builds the PHP ext for every installed PHP) |
 | Another JDK | `devbox java add 17`, `devbox java default 21` |
 | Node major | `devbox node 26`, `devbox node npm <pkg>` |
+| New Svelte / Angular app | `sv create <name>` / `ng new <name>` (both in `NPM_GLOBALS`) |
 | Opengrep SAST (install / refresh) | `devbox opengrep` / `devbox opengrep update` |
 | Secret + vuln scanning (gitleaks, trivy) | `devbox security` / `devbox security update` |
 | API testing (hurl, oha, websocat, mkcert) | `devbox api` / `devbox api update` |
@@ -73,8 +74,9 @@ Then `devbox foo`; add it to `DEFAULT_MODULES` in `devbox.conf` if `install all`
   records the markers. (Oracle/MSSQL licences are accepted by those modules — drop them from
   `DEFAULT_MODULES` if unwanted.)
 - Switching Node to an older major than installed needs `sudo apt-get install --allow-downgrades nodejs=...`.
+- Angular CLI telemetry is off (`NG_CLI_ANALYTICS=false` in the profile scripts), like .NET's.
 - `devbox repos` re-downloads signing keys if a repo starts failing with signature errors.
-- GitHub-release tools (gitleaks, trivy, hurl, oha, websocat, usql) are checked against the
+- GitHub-release tools (gitleaks, trivy, hurl, oha, websocat, usql, glow) are checked against the
   sha256 GitHub records for each asset; that doesn't cover a compromised upstream release, so pin
   tags with `GH_PINS` in `devbox.conf` when you need a reviewed version. The API allows 60
   unauthenticated calls/hour — only `update`/`upgrade` and first installs use it.

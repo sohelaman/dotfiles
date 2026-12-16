@@ -1,6 +1,7 @@
 # Managed by devbox
 export DOTNET_CLI_TELEMETRY_OPTOUT=1
 export DOTNET_NOLOGO=1
+export NG_CLI_ANALYTICS=false
 export LANG=__LOCALE__
 for _d in /opt/mssql-tools18/bin /usr/lib/oracle/*/client64/bin "$HOME/go/bin" "$HOME/.dotnet/tools" "$HOME/.local/bin"; do
   if [ -d "$_d" ]; then
