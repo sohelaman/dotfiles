@@ -16,6 +16,8 @@ ver() {  # ver <label> <cmd...>  — ✔ only if the command actually runs succe
   fi
 }
 
+section() { printf '\n  \033[1m%s\033[0m\n' "$1"; }  # sub-heading inside a report
+
 # Warn when a tool resolves outside the container's system paths (e.g. nvm/sdkman in the shared $HOME)
 shadow_check() {
   local t p
@@ -45,40 +47,52 @@ cmd_doctor() {
   PATH="/usr/local/bin:/usr/bin:/bin:/opt/mssql-tools18/bin:$PATH"
 
   log "Tool versions"
+  section "Shell & CLI"
   ver git git --version;           ver tmux tmux -V;              ver fish fish --version
   ver ripgrep rg --version;        ver bat bat --version;         ver eza bash -c 'set -o pipefail; eza --version | sed -n 2p'
   ver fd fd --version;             ver fzf fzf --version;         ver jq jq --version
   ver httpie http --version;       ver htop htop --version;       ver dig dig -v
+  section "Build"
   ver cmake cmake --version;       ver gcc gcc --version;         ver make make --version
+  section "PHP"
   ver php php -v;                  ver composer composer --version --no-ansi
-  ver phpstan phpstan --version;   ver psalm psalm --version;       ver laravel laravel --version
+  ver pecl pecl version;           ver phpstan phpstan --version; ver psalm psalm --version
+  ver laravel laravel --version
+  section "Node.js"
   ver node node --version;         ver npm npm --version;         ver npx npx --version
-  ver yarn yarn --version
-  ver gulp gulp --version;         ver grunt grunt --version
+  ver yarn yarn --version;         ver gulp gulp --version;       ver grunt grunt --version
   ver webpack node -p "'webpack ' + require('/usr/local/lib/node_modules/webpack/package.json').version"
-  ver parcel parcel --version;     ver lua lua -v;                ver luarocks luarocks --version
-  ver go go version;               ver ruby ruby --version;       ver gem gem --version
-  ver swipl swipl --version;       ver python3 python3 --version; ver pip3 pip3 --version
+  ver parcel parcel --version
+  section "Python"
+  ver python3 python3 --version;   ver pip3 pip3 --version
   ver virtualenv virtualenv --version;                            ver uv uv --version
-  ver rustc rustc --version;       ver cargo cargo --version
-  ver opengrep opengrep --version
+  section "Java & .NET"
   ver java java -version;          ver mvn mvn -v;                ver gradle bash -c 'set -o pipefail; gradle --version | grep -m1 "^Gradle"'
   ver dotnet bash -c 'set -o pipefail; dotnet --list-sdks | cut -d" " -f1 | paste -sd" "'
+  section "Other languages"
+  ver go go version;               ver rustc rustc --version;     ver cargo cargo --version
+  ver ruby ruby --version;         ver gem gem --version
+  ver lua lua -v;                  ver luarocks luarocks --version
+  ver swipl swipl --version
+  section "Security"
+  ver opengrep opengrep --version
+  section "Database clients"
   ver mysql mysql --version;       ver psql psql --version;       ver redis-cli redis-cli --version
   ver sqlcmd sqlcmd '-?'
   ver sqlplus bash -c 'ls /usr/lib/oracle/*/client64/bin/sqlplus'
 
   log "PHP extension matrix"
-  local exts=(pdo_mysql mysqli pdo_pgsql pgsql oci8 sqlsrv pdo_sqlsrv redis opcache intl xdebug)
-  local v bin mods e w=11
-  printf '  %-6s' "PHP"; printf "%-${w}s" "${exts[@]}"; echo
-  for v in $(php_installed_versions); do
-    bin="$(php_bin "$v")"
-    printf '  %-6s' "$v"
-    mods="$("$bin" -m 2>/dev/null || true)"
-    for e in "${exts[@]}"; do
+  local exts=(pdo_mysql mysqli pdo_pgsql pgsql oci8 sqlsrv pdo_sqlsrv redis opcache intl openswoole xdebug)
+  # rows = extensions, columns = PHP versions
+  local e i w=6 ew=12; local -a vers mods
+  mapfile -t vers < <(php_installed_versions)
+  for i in "${!vers[@]}"; do mods[i]="$("$(php_bin "${vers[i]}")" -m 2>/dev/null || true)"; done
+  printf "  %-${ew}s" "ext"; printf "%-${w}s" "${vers[@]}"; echo
+  for e in "${exts[@]}"; do
+    printf "  %-${ew}s" "$e"
+    for i in "${!vers[@]}"; do
       # pad manually: multibyte ✔ breaks printf width
-      if grep -qiE "^(zend )?${e}\$" <<< "$mods"; then printf '✔%*s' $((w-1)) ''; else printf '·%*s' $((w-1)) ''; fi
+      if grep -qiE "^(zend )?${e}\$" <<< "${mods[i]}"; then printf '\033[32m✔\033[0m%*s' $((w-1)) ''; else printf '\033[31m✘\033[0m%*s' $((w-1)) ''; fi
     done
     echo
   done
@@ -90,8 +104,10 @@ cmd_doctor() {
 # (in distrobox /home and /tmp are host bind mounts). Host view: podman ps -a --size
 disk_report() {
   log "Disk usage (container system files)"
-  "${SUDO[@]}" du -xh --max-depth=3 /usr /opt /var 2>/dev/null | sort -h | tail -n 10
-  printf 'TOTAL  %s\n' "$("${SUDO[@]}" du -xsh --total /usr /opt /var /etc 2>/dev/null | tail -n 1 | cut -f1)"
+  local size path
+  "${SUDO[@]}" du -xh --max-depth=3 /usr /opt /var 2>/dev/null | sort -h | tail -n 10 \
+    | while IFS=$'\t' read -r size path; do printf '  %-6s %s\n' "$size" "$path"; done
+  printf '  \033[1;34m%-6s %s\033[0m\n' "$("${SUDO[@]}" du -xsh --total /usr /opt /var /etc 2>/dev/null | tail -n 1 | cut -f1)" "TOTAL"
 }
 
 print_report() {

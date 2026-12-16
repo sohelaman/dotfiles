@@ -8,7 +8,7 @@
 
 # ----------------------------- Configuration ---------------------------------
 : "${PHP_VERSIONS:=8.6 8.5 8.4 8.3 8.2 8.1 8.0 7.4 7.3 7.2 7.1 7.0 5.6}"
-: "${PHP_EXTENSIONS:=cli common dev mysql pgsql sqlite3 opcache mbstring xml gd intl bcmath soap ldap zip curl readline redis igbinary json}"
+: "${PHP_EXTENSIONS:=cli common dev mysql pgsql sqlite3 opcache mbstring xml gd intl bcmath soap ldap zip curl readline redis igbinary json openswoole}"
 : "${DEFAULT_PHP:=8.5}"
 : "${JAVA_VERSIONS:=8 21 25}"
 : "${DEFAULT_JDK:=25}"

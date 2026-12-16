@@ -1,4 +1,4 @@
-DESC="PHP versions from Sury (PHP_VERSIONS) + extensions + xdebug; sqlsrv/oci8 if clients exist"
+DESC="PHP versions from Sury (PHP_VERSIONS) + extensions + xdebug + PEAR/PECL; sqlsrv/oci8 if clients exist"
 DEPS="base"
 
 php_install_version() {
@@ -26,6 +26,8 @@ mod_install() {
   if (( $# )); then for v in "$@"; do vers+=("$(norm_php "$v")"); done
   else mapfile -t vers < <(php_wanted_versions); fi
   for v in "${vers[@]}"; do php_install_version "$v"; done
+  # pear/pecl CLIs; `pecl install` builds against the default php (switch first with php-use)
+  install_group "PEAR / PECL" php-pear
   php_apply_default
 }
 # devbox php add 8.6 [8.5 ...]

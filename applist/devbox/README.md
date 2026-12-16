@@ -23,6 +23,7 @@ After `shell-env` runs, `devbox` is on PATH inside the container.
 |---|---|
 | PHP 8.6 | `devbox php add 8.6` |
 | An extension on one/all PHPs | `devbox php ext 8.4 gmp` / `devbox php ext all gmp` |
+| PECL extension (default PHP) | `pecl install <ext>` — prefer `devbox php ext` (per-version, apt first) |
 | Change default PHP | `devbox php default 8.2` (or `php-use 8.2`) |
 | MSSQL / Oracle support | `devbox mssql` / `devbox oracle` (builds the PHP ext for every installed PHP) |
 | Another JDK | `devbox java add 17`, `devbox java default 21` |
