@@ -22,7 +22,7 @@ Usage: devbox <command> [args]
   disk                         just the disk-usage report
   install <module>... | all    run modules (and their dependencies) — safe to re-run
   <module> [verb] [args]       run one module, optionally with arguments (examples below)
-  upgrade                      apt full-upgrade, then refresh Composer/Gradle/Opengrep
+  upgrade                      apt full-upgrade, then refresh Composer/Gradle/Opengrep/release tools
   repos                        re-download repository signing keys and rewrite sources
 
 Examples:
@@ -34,6 +34,7 @@ Examples:
   devbox java add 17           add a JDK;   devbox java default 21
   devbox node 22               switch/upgrade Node major;   devbox node npm <pkg>...
   devbox dotnet 9.0            add a .NET SDK
+  devbox security | devbox api gitleaks/trivy | hurl/oha/websocat/mkcert
   devbox extras add htop-foo   install an apt package and remember it in extras.list
 
 Settings: devbox.conf or environment variables (PHP_VERSIONS, DEFAULT_PHP, NODE_MAJOR, ...).
@@ -122,6 +123,8 @@ cmd_upgrade() {
   [[ -x /usr/local/bin/composer ]] && { run_module composer || true; }
   [[ -x /usr/local/bin/opengrep ]] && { run_module opengrep update || true; }
   is_done java && { run_module java gradle || true; }
+  local m
+  for m in security api db-clients python; do is_done "$m" && { run_module "$m" update || true; }; done
   true
 }
 

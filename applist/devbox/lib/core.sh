@@ -19,7 +19,7 @@
 : "${INSTALL_XDEBUG:=yes}"
 : "${DEBIAN_MIRROR:=http://deb.debian.org/debian}"
 : "${DEFAULT_LOCALE:=en_US.UTF-8}"
-: "${DEFAULT_MODULES:=base locale common useful monitoring network build db-clients oracle mssql php composer node lua go ruby prolog python rust java dotnet fonts extras shell-env}"
+: "${DEFAULT_MODULES:=base locale common useful monitoring network build db-clients oracle mssql php composer node lua go ruby prolog python rust opengrep security api java dotnet fonts extras shell-env}"
 
 MODULES_DIR="$DEVBOX_DIR/modules"
 STATE_DIR=/var/lib/devbox
@@ -150,3 +150,5 @@ module_meta() {  # module_meta <name> <DESC|DEPS>
 source "$DEVBOX_DIR/lib/repos.sh"
 # shellcheck disable=SC1091
 source "$DEVBOX_DIR/lib/php.sh"
+# shellcheck disable=SC1091
+source "$DEVBOX_DIR/lib/github.sh"

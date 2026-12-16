@@ -29,6 +29,8 @@ After `shell-env` runs, `devbox` is on PATH inside the container.
 | Another JDK | `devbox java add 17`, `devbox java default 21` |
 | Node major | `devbox node 26`, `devbox node npm <pkg>` |
 | Opengrep SAST (install / refresh) | `devbox opengrep` / `devbox opengrep update` |
+| Secret + vuln scanning (gitleaks, trivy) | `devbox security` / `devbox security update` |
+| API testing (hurl, oha, websocat, mkcert) | `devbox api` / `devbox api update` |
 | .NET SDK | `devbox dotnet 9.0` |
 | Any apt package, remembered | `devbox extras add <pkg>` (stored in `extras.list`) |
 | Just one tool group | `devbox rust`, `devbox python`, ... |
@@ -49,6 +51,7 @@ extras.list       extra apt packages
 modules/*.sh      one file per feature: DESC, DEPS, mod_install(), optional verbs mod_<verb>()
 lib/core.sh       config, apt helpers, state     lib/repos.sh   apt repos (sury, adoptium, ...)
 lib/php.sh        PHP/PECL helpers                lib/doctor.sh  verification report
+lib/github.sh     gh_release: GitHub release binaries, sha256-verified against GitHub's asset digest
 files/ helpers/   profile.d/fish snippets; php-use, jdk-use
 ```
 
@@ -71,3 +74,12 @@ Then `devbox foo`; add it to `DEFAULT_MODULES` in `devbox.conf` if `install all`
   `DEFAULT_MODULES` if unwanted.)
 - Switching Node to an older major than installed needs `sudo apt-get install --allow-downgrades nodejs=...`.
 - `devbox repos` re-downloads signing keys if a repo starts failing with signature errors.
+- GitHub-release tools (gitleaks, trivy, hurl, oha, websocat, usql) are checked against the
+  sha256 GitHub records for each asset; that doesn't cover a compromised upstream release, so pin
+  tags with `GH_PINS` in `devbox.conf` when you need a reviewed version. The API allows 60
+  unauthenticated calls/hour — only `update`/`upgrade` and first installs use it.
+- `mkcert -install` puts its CA (including `rootCA-key.pem`) in the shared `$HOME`
+  (`mkcert -CAROOT`). Anyone holding that key can mint certificates your browsers trust: keep it
+  private and use it only for local development.
+- gitleaks/trivy are most useful as a pre-commit hook and in CI; trivy keeps its vulnerability DB in
+  `~/.cache/trivy`.

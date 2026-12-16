@@ -1,4 +1,4 @@
-DESC="Composer (signature verified) + global PHPStan, Psalm and Laravel installer"
+DESC="Composer (signature verified) + global PHPStan, Psalm, PHP-CS-Fixer, Rector, Laravel installer"
 DEPS="base php"
 mod_install() {
   local php tmp expected actual b
@@ -24,11 +24,16 @@ mod_install() {
   fi
 
   # Global tools live in a system COMPOSER_HOME so the shared distrobox $HOME stays clean.
-  log "PHPStan + Psalm + Laravel installer"
-  "${SUDO[@]}" env COMPOSER_HOME=/usr/local/share/composer COMPOSER_ALLOW_SUPERUSER=1 \
-    "$php" /usr/local/bin/composer global require --no-interaction --quiet phpstan/phpstan vimeo/psalm laravel/installer \
-    || record_missing "Composer -> global require (phpstan/psalm/laravel)"
-  for b in phpstan psalm laravel; do
+  # One require per package, so a dependency conflict in one tool doesn't block the others.
+  log "PHPStan + Psalm + PHP-CS-Fixer + Rector + Laravel installer"
+  local pkg
+  for pkg in phpstan/phpstan vimeo/psalm friendsofphp/php-cs-fixer rector/rector laravel/installer; do
+    "${SUDO[@]}" env COMPOSER_HOME=/usr/local/share/composer COMPOSER_ALLOW_SUPERUSER=1 \
+      "$php" /usr/local/bin/composer global require --no-interaction --quiet "$pkg" \
+      || record_missing "Composer -> global require $pkg"
+  done
+  for b in phpstan psalm php-cs-fixer rector laravel; do
+    [[ -e "/usr/local/share/composer/vendor/bin/$b" ]] || continue
     "${SUDO[@]}" ln -sf "/usr/local/share/composer/vendor/bin/$b" "/usr/local/bin/$b"
   done
 }

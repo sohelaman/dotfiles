@@ -52,12 +52,15 @@ cmd_doctor() {
   ver ripgrep rg --version;        ver bat bat --version;         ver eza bash -c 'set -o pipefail; eza --version | sed -n 2p'
   ver fd fd --version;             ver fzf fzf --version;         ver jq jq --version
   ver httpie http --version;       ver htop htop --version;       ver dig dig -v
+  ver glow glow --version;         ver hyperfine hyperfine --version
+  ver dust dust --version;         ver duf duf --version
   section "Build"
   ver cmake cmake --version;       ver gcc gcc --version;         ver make make --version
   section "PHP"
   ver php php -v;                  ver composer composer --version --no-ansi
   ver pecl pecl version;           ver phpstan phpstan --version; ver psalm psalm --version
-  ver laravel laravel --version
+  ver laravel laravel --version;   ver php-cs-fixer php-cs-fixer --version --no-ansi
+  ver rector rector --version
   section "Node.js"
   ver node node --version;         ver npm npm --version;         ver npx npx --version
   ver yarn yarn --version;         ver gulp gulp --version;       ver grunt grunt --version
@@ -66,6 +69,7 @@ cmd_doctor() {
   section "Python"
   ver python3 python3 --version;   ver pip3 pip3 --version
   ver virtualenv virtualenv --version;                            ver uv uv --version
+  ver ruff ruff --version;         ver mypy mypy --version
   section "Java & .NET"
   ver java java -version;          ver mvn mvn -v;                ver gradle bash -c 'set -o pipefail; gradle --version | grep -m1 "^Gradle"'
   ver dotnet bash -c 'set -o pipefail; dotnet --list-sdks | cut -d" " -f1 | paste -sd" "'
@@ -75,9 +79,15 @@ cmd_doctor() {
   ver lua lua -v;                  ver luarocks luarocks --version
   ver swipl swipl --version
   section "Security"
-  ver opengrep opengrep --version
+  ver opengrep opengrep --version; ver gitleaks gitleaks version;  ver trivy trivy --version
+  section "API / HTTP"
+  ver hurl bash -c 'set -o pipefail; hurl --version | head -n1 | cut -d" " -f1-2'
+  ver oha oha --version;           ver websocat websocat --version
+  ver mkcert mkcert -version
   section "Database clients"
   ver mysql mysql --version;       ver psql psql --version;       ver redis-cli redis-cli --version
+  ver usql usql --version;         ver mycli mycli --version;     ver pgcli pgcli --version
+  ver litecli litecli --version
   ver sqlcmd sqlcmd '-?'
   ver sqlplus bash -c 'ls /usr/lib/oracle/*/client64/bin/sqlplus'
 
